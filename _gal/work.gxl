@@ -1,0 +1,31 @@
+mod envs  {
+  env default     {
+    prj_key   = "ai-roles" ;
+  }
+}
+
+mod main  {
+    #[auto_load(entry)]
+    flow __into  {
+
+    }
+  flow cp_pub {
+    gx.cmd ( "cp ./ai-roles.yml  ${HOME}/.galaxy/"  );
+    gx.cmd ( "cp -r ./ai-rules   ${HOME}/.galaxy/"  );
+  }
+  flow ln_pub {
+    gx.read_cmd(cmd :"pwd", name: "CUR_PATH");
+    gx.echo ( "cur_path :${CUR_PATH}" );
+    gx.cmd ( "rm -rf   ${HOME}/.galaxy/ai-roles.yml"  );
+    gx.cmd ( "rm -rf   ${HOME}/.galaxy/ai-rules"  );
+    gx.cmd ( "ln -s  ${CUR_PATH}/ai-roles.yml  ${HOME}/.galaxy/"  );
+    gx.cmd ( "ln -s  ${CUR_PATH}/ai-rules   ${HOME}/.galaxy/"  );
+  }
+
+  flow ci_msg {
+    gx.cmd("git diff > code_diff.txt");
+    gx.ai_chat( "Generate a brief summary for the git commit message", prompt_file : "./code_diff.txt");
+  }
+
+
+}
